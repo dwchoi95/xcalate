@@ -1,0 +1,87 @@
+
+== Lemma 1 (greedy-margin stability)
+PASS  expect unsat  got unsat    L1.1 pair: z~a - z~v >= m - |da| - |dv|  (paper's inequality)
+PASS  expect unsat  got unsat    L1.2 pair: m > 2 eta  =>  z~a - z~v > 0
+PASS  expect unsat  got unsat    L1.3 |V|=3, a=0: m > 2 eta => a is the unique argmax of z~
+PASS  expect unsat  got unsat    L1.3 |V|=3, a=1: m > 2 eta => a is the unique argmax of z~
+PASS  expect unsat  got unsat    L1.3 |V|=3, a=2: m > 2 eta => a is the unique argmax of z~
+PASS  expect unsat  got unsat    L1.3 |V|=5, a=0: m > 2 eta => a is the unique argmax of z~
+PASS  expect unsat  got unsat    L1.3 |V|=5, a=1: m > 2 eta => a is the unique argmax of z~
+PASS  expect unsat  got unsat    L1.3 |V|=5, a=2: m > 2 eta => a is the unique argmax of z~
+PASS  expect unsat  got unsat    L1.3 |V|=5, a=3: m > 2 eta => a is the unique argmax of z~
+PASS  expect unsat  got unsat    L1.3 |V|=5, a=4: m > 2 eta => a is the unique argmax of z~
+PASS  expect sat    got sat      L1.4 boundary: m = 2 eta admits a tie in z~ (strict > is needed)
+      model: d0=-1/4, d1=1/4, eta=1/4, z0=1/2, z1=0
+
+== Lemma 2 (branch inconsistency), score band, h = smallest id
+PASS  expect unsat  got unsat    L2.1 |V|=2: paper's eps range => env1 commits 1, env2 commits 0
+PASS  expect unsat  got unsat    L2.1 |V|=3: paper's eps range => env1 commits 1, env2 commits 0
+PASS  expect unsat  got unsat    L2.1 |V|=4: paper's eps range => env1 commits 1, env2 commits 0
+PASS  expect unsat  got unsat    L2.1 |V|=5: paper's eps range => env1 commits 1, env2 commits 0
+PASS  expect unsat  got unsat    L2.2 any 0 < eps with eps/2 <= eta (no 'eps < tau - b') => fork
+PASS  expect sat    got sat      L2.3 'observed gap ... min(tau,b) - eps' as mu fails when eps > min(tau,b)
+      model: b=1/4, base=3/4, eps=1/4, eta=1/4, tau=1/8, zo2=-1/8, zo3=-1/4
+PASS  expect unsat  got unsat    L2.3' ... holds when eps <= min(tau,b)
+PASS  expect sat    got sat      L2.4 b>=tau: 'second picks 0 from the band {0,1}' fails (eps > 2 tau: env2 keeps argmax 0)
+      model: b=1/4, base=0, eps=3/4, eta=3/4, tau=1/4, zo2=-3, zo3=-2
+PASS  expect unsat  got unsat    L2.4' ... holds when eps <= 2 tau
+PASS  expect unsat  got unsat    L2.5 b<tau: 'both take the lower branch' holds for the paper's eps
+PASS  expect sat    got sat      L2.5' ... needs eps <= tau - b (fails without it)
+      model: b=1/4, base=1/8, eps=1/4, eta=1/8, tau=3/8, zo2=-1/2, zo3=-1/2
+PASS  expect sat    got sat      L2.6 b<tau: 'bands {1} and {0,1}' fails (eps > 2b: band2 = {0})
+      model: b=1/8, base=0, eps=3/8, eta=3/8, tau=5/8, zo2=-1, zo3=-1
+PASS  expect unsat  got unsat    L2.6' ... holds when eps <= 2b
+PASS  expect sat    got sat      L2.7 plain greedy argmax also forks for some paper-admissible eps (eps >= min(tau,b))
+      model: b=1/4, base=0, eps=1/4, eta=1/4, tau=1/4, zo2=-1, zo3=-1
+PASS  expect unsat  got unsat    L2.7' eps < min(tau,b) => plain greedy commits 1 in both: fork is caused by the rule
+PASS  expect unsat  got unsat    L2.8 the witness eps* = min(eta, (tau-b)/2) if b<tau else eta is in the paper's range for all tau, b, eta > 0
+PASS  expect unsat  got unsat    L2.9 suggested range 0 < eps <= eta, eps < min(tau,b), eps <= tau-b if b<tau: every sentence of the proof holds literally, greedy agrees
+PASS  expect unsat  got unsat    L2.10 that range is nonempty: eps = min(eta, min(tau,b)/2, (tau-b)/2 if b<tau)
+PASS  expect unsat  got unsat    L2.11 every score-independent selector h (h(S) in S) forks: env1 commits the ideal top, env2 commits h({0,1})
+PASS  expect sat    got sat      L2.12 'Eq. 2 forks whenever two executions fall on opposite sides of the boundary' is false: opposite sides, same token
+      model: b=1/4, eta=1/4, tau=1/4, u0=1/4, u1=0, u2=0, v0=0, v1=-1/4, v2=1/4, w0=1/4, w1=0, w2=-1/4
+PASS  expect unsat  got unsat    L2.13 a gap near tau need not fork when b < tau - 4 eta
+
+== Lemma 2 numeric example: tau = b = 0.1, (9.88,10.02,1.0) vs (9.92,9.98,1.0)
+PASS  expect unsat  got unsat    N.1 exact rationals: mu1 = 0.14 > tau, mu2 = 0.06 <= tau, band2 = {0,1}, tokens 1 and 0
+PASS  expect unsat  got unsat    N.2 it is an instance of the construction: z = (9.9, 10.0, 1.0), eps = 0.04 (each logit moves 0.02)
+PASS  expect unsat  got unsat    N.3 IEEE binary32 (RNE): same branches and bands
+PASS  expect unsat  got unsat    N.3 IEEE binary64 (RNE): same branches and bands
+
+== Quantization bucket (Eq. 2 with the band replaced by the top bucket)
+PASS  expect unsat  got unsat    Q.1 w=1, all tau, eta > 0, all 0 < eps <= 2 eta: z0 on a bucket edge k, z1 = k + min(tau,1)/2 => tokens 1 and 0
+PASS  expect unsat  got unsat    Q.2 ungated bucket rule (no gate, no tau): tokens 1 and 0
+PASS  expect unsat  got unsat    Q.3 eps < c => plain greedy commits 1 in both (fork caused by the rule)
+PASS  expect unsat  got unsat    Q.4 |V|=4, runner-up 0: other tokens are never in the top bucket and do not change mu or the argmax
+PASS  expect unsat  got unsat    Q.5 runner-up 0 = h({0,1}): every score-independent selector h on the top bucket forks
+PASS  expect unsat  got unsat    Q.4 |V|=4, runner-up 1: other tokens are never in the top bucket and do not change mu or the argmax
+PASS  expect unsat  got unsat    Q.5 runner-up 1 = h({0,1}): every score-independent selector h on the top bucket forks
+
+== Proposition 1 (state-local agreement) and Eq. 3
+PASS  expect unsat  got unsat    P1.1 pair: ref_a - ref_v >= (gpu_a - gpu_v) - |Da| - |Dv|
+PASS  expect unsat  got unsat    P1.2 pair: gpu_a - gpu_v > |Da| + |Dv|  =>  ref_a > ref_v
+PASS  expect unsat  got unsat    P1.3 |V|=4, a=0: local condition => a = unique argmax of ref = min argmax (Eq. 3 lower branch)
+PASS  expect unsat  got unsat    P1.3 |V|=4, a=1: local condition => a = unique argmax of ref = min argmax (Eq. 3 lower branch)
+PASS  expect unsat  got unsat    P1.3 |V|=4, a=2: local condition => a = unique argmax of ref = min argmax (Eq. 3 lower branch)
+PASS  expect unsat  got unsat    P1.3 |V|=4, a=3: local condition => a = unique argmax of ref = min argmax (Eq. 3 lower branch)
+PASS  expect sat    got sat      P1.4 boundary: with >= instead of >, ref may tie and min argmax != a
+      model: g0=0, g1=1/2, g2=0, g3=0, r0=0, r1=0, r2=0, r3=0
+PASS  expect unsat  got unsat    P1.5 a=0 GPU top-1: gpu_a - gpu_v >= mu for every v
+PASS  expect unsat  got unsat    P1.6 a=0 GPU top-1: mu > 2 max_v|D_v| => local condition
+PASS  expect unsat  got unsat    P1.5 a=1 GPU top-1: gpu_a - gpu_v >= mu for every v
+PASS  expect unsat  got unsat    P1.6 a=1 GPU top-1: mu > 2 max_v|D_v| => local condition
+PASS  expect unsat  got unsat    P1.5 a=2 GPU top-1: gpu_a - gpu_v >= mu for every v
+PASS  expect unsat  got unsat    P1.6 a=2 GPU top-1: mu > 2 max_v|D_v| => local condition
+PASS  expect unsat  got unsat    P1.5 a=3 GPU top-1: gpu_a - gpu_v >= mu for every v
+PASS  expect unsat  got unsat    P1.6 a=3 GPU top-1: mu > 2 max_v|D_v| => local condition
+PASS  expect sat    got sat      P1.7 the max must include a itself: mu > 2 max_{v!=a}|D_v| does not suffice
+      model: g0=3/8, g1=-1/8, g2=0, g3=0, r0=-1/8, r1=0, r2=-1/8, r3=0
+PASS  expect sat    got sat      P1.8 boundary: mu = 2 max|D| admits min argmax(ref) != a
+      model: g0=0, g1=1/2, g2=0, g3=0, r0=1/4, r1=1/4, r2=1/4, r3=1/4
+PASS  expect sat    got sat      P1.9 local is strictly weaker than global (local holds, global fails)
+      model: g0=0, g1=-3/4, g2=-1/2, g3=-1/2, r0=1/4, r1=-1/2, r2=-1/2, r3=-1/2
+PASS  expect unsat  got unsat    P1.10 Eq. 3 step: (keep => Prop. 1 condition) in both envs and equal reference argmax => same token
+PASS  expect sat    got sat      P1.11 Eq. 3 step forks if Prop. 1's condition fails at a kept decision
+      model: g1_0=-9/4, g1_1=-2, g1_2=-3/2, g1_3=-2, g2_0=-1/2, g2_1=-1/2, g2_2=-3/4, g2_3=-3/4, r1_0=-1/4, r1_1=0, r1_2=1/4, r1_3=1/2, r2_0=0, r2_1=1/4, r2_2=1/4, r2_3=1/2, tau=1/4
+
+ALL CHECKS AS EXPECTED

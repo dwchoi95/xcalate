@@ -1,0 +1,37 @@
+[build-system]
+requires = ["setuptools>=69", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "xcalate"
+version = "1.0.0"
+description = "Exact-string greedy decoding across GPUs by escalating small-margin decisions to a CPU reference."
+readme = "README.md"
+license = "MIT"
+requires-python = ">=3.10"
+dependencies = []
+
+[project.optional-dependencies]
+# The reference loads the model with Transformers; vLLM serves it on the GPU.
+# Both versions are part of the exact-output contract, so they are pinned.
+hf = [
+  "accelerate",
+  "protobuf",
+  "safetensors",
+  "sentencepiece",
+  "tiktoken",
+  "torch",
+  "transformers==4.57.6",
+]
+vllm = [
+  "transformers==4.57.6",
+  "vllm>=0.20.2,<0.21; platform_system == 'Linux'",
+]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+include = ["xcalate*"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]
